@@ -20,10 +20,10 @@ jobs:
 
     steps:
       - name: Checkout del repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Configurar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -42,8 +42,13 @@ jobs:
       - name: Instalar dependencias del proyecto si existen
         run: |
           if [ -f scripts_airflow/requirements.txt ]; then
-            pip install -r scripts_airflow/requirements.txt \
-              --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
+            grep -viE '^(awscli|apache-airflow)([<>=].*)?$' scripts_airflow/requirements.txt > /tmp/ci-requirements.txt || true
+
+            if [ -s /tmp/ci-requirements.txt ]; then
+              pip install -r /tmp/ci-requirements.txt
+            else
+              echo "No hay dependencias adicionales para instalar en CI."
+            fi
           else
             echo "No se encontró scripts_airflow/requirements.txt; se continúa sólo con Airflow."
           fi
