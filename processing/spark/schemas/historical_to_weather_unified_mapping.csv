@@ -1,0 +1,25 @@
+﻿target_column,source_field,transformation,notes
+location_id,locations_catalog.location_id,join_with_catalog,Se obtiene desde catálogo estructurado
+location_name,city_name,rename,Nombre de ubicación del histórico
+region,locations_catalog.region,join_with_catalog,Se obtiene desde catálogo estructurado
+country,locations_catalog.country,join_with_catalog,Se obtiene desde catálogo estructurado
+lat,lat,cast_double,Latitud del histórico
+lon,lon,cast_double,Longitud del histórico
+timezone_name,locations_catalog.timezone_name,join_with_catalog,Se toma timezone_name del catálogo
+observation_ts,dt,from_unixtime_to_timestamp,Convertir epoch unix a timestamp
+observation_date,dt,derive_date_from_timestamp,Fecha derivada del timestamp
+temp_c,main.temp,extract_struct_field,Temperatura actual
+feels_like_c,main.feels_like,extract_struct_field,Sensación térmica
+temp_min_c,main.temp_min,extract_struct_field,Temperatura mínima
+temp_max_c,main.temp_max,extract_struct_field,Temperatura máxima
+pressure_hpa,main.pressure,extract_struct_field,Presión atmosférica
+humidity_pct,main.humidity,extract_struct_field,Humedad relativa
+wind_speed_ms,wind.speed,extract_struct_field,Velocidad del viento
+wind_deg,wind.deg,extract_struct_field,Dirección del viento
+clouds_pct,clouds.all,extract_struct_field,Nubosidad
+weather_main,weather[0].main,extract_first_array_element,Categoría principal del clima
+weather_description,weather[0].description,extract_first_array_element,Descripción del clima
+sunrise_ts,,set_null,No disponible en históricos inspeccionados
+sunset_ts,,set_null,No disponible en históricos inspeccionados
+data_source,,literal_historical,Valor fijo historical
+ingestion_date,,current_date,Fecha de carga

@@ -1,0 +1,3 @@
+# Secrets / credentials
+scripts_airflow/docker/.env
+keys/pi-m4-key.pem

@@ -1,0 +1,25 @@
+﻿target_column,source_field,transformation,notes
+location_id,locations_catalog.location_id,join_with_catalog,Se obtiene desde catálogo estructurado
+location_name,locations_catalog.location_name,join_with_catalog,Se obtiene desde catálogo estructurado
+region,locations_catalog.region,join_with_catalog,Se obtiene desde catálogo estructurado
+country,locations_catalog.country,join_with_catalog,Se obtiene desde catálogo estructurado
+lat,_airbyte_data.lat,cast_double,Latitud del payload OpenWeather
+lon,_airbyte_data.lon,cast_double,Longitud del payload OpenWeather
+timezone_name,locations_catalog.timezone_name,join_with_catalog,Se estandariza desde catálogo
+observation_ts,_airbyte_data.current.dt,from_unixtime_to_timestamp,Timestamp de observación actual
+observation_date,_airbyte_data.current.dt,derive_date_from_timestamp,Fecha derivada del timestamp
+temp_c,_airbyte_data.current.temp,extract_struct_field,Temperatura actual
+feels_like_c,_airbyte_data.current.feels_like,extract_struct_field,Sensación térmica
+temp_min_c,,set_null,No disponible directo en current
+temp_max_c,,set_null,No disponible directo en current
+pressure_hpa,_airbyte_data.current.pressure,extract_struct_field,Presión atmosférica
+humidity_pct,_airbyte_data.current.humidity,extract_struct_field,Humedad relativa
+wind_speed_ms,_airbyte_data.current.wind_speed,extract_struct_field,Velocidad del viento
+wind_deg,_airbyte_data.current.wind_deg,extract_struct_field,Dirección del viento
+clouds_pct,_airbyte_data.current.clouds,extract_struct_field,Nubosidad
+weather_main,_airbyte_data.current.weather[0].main,extract_first_array_element,Categoría principal del clima
+weather_description,_airbyte_data.current.weather[0].description,extract_first_array_element,Descripción del clima
+sunrise_ts,_airbyte_data.current.sunrise,from_unixtime_to_timestamp,Amanecer
+sunset_ts,_airbyte_data.current.sunset,from_unixtime_to_timestamp,Atardecer
+data_source,,literal_current,Valor fijo current
+ingestion_date,,current_date,Fecha de carga

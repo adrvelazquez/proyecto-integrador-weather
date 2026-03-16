@@ -1,0 +1,25 @@
+column_name,data_type,required,description
+location_id,string,yes,Identificador corto de la ubicación
+location_name,string,yes,Nombre de la ubicación
+region,string,no,Región o provincia
+country,string,yes,País
+lat,double,yes,Latitud
+lon,double,yes,Longitud
+timezone_name,string,no,Zona horaria de referencia
+observation_ts,timestamp,yes,Fecha y hora de observación
+observation_date,date,yes,Fecha de observación
+temp_c,double,no,Temperatura actual en Celsius
+feels_like_c,double,no,Sensación térmica en Celsius
+temp_min_c,double,no,Temperatura mínima en Celsius
+temp_max_c,double,no,Temperatura máxima en Celsius
+pressure_hpa,integer,no,Presión atmosférica en hPa
+humidity_pct,integer,no,Humedad relativa en porcentaje
+wind_speed_ms,double,no,Velocidad del viento en metros por segundo
+wind_deg,integer,no,Dirección del viento en grados
+clouds_pct,integer,no,Porcentaje de nubosidad
+weather_main,string,no,Categoría principal del clima
+weather_description,string,no,Descripción del clima
+sunrise_ts,timestamp,no,Fecha y hora de amanecer
+sunset_ts,timestamp,no,Fecha y hora de atardecer
+data_source,string,yes,Origen del dato historico o current
+ingestion_date,date,yes,Fecha de carga del registro

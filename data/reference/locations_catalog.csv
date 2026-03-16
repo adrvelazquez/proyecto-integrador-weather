@@ -1,0 +1,3 @@
+location_id,location_name,region,country,lat_ref,lon_ref,timezone_name
+RIO,Riohacha,La Guajira,Colombia,11.538415,-72.916784,America/Bogota
+PAT,Patagonia,Rio Negro,Argentina,-41.810147,-68.906269,America/Argentina/Buenos_Aires

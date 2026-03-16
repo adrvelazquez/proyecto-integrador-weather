@@ -1,0 +1,104 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: pi_m4_postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres-db-volume:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  airflow-init:
+    build:
+      context: ../..
+      dockerfile: scripts_airflow/docker/Dockerfile
+    image: pi-m4-airflow:local
+    container_name: pi_m4_airflow_init
+    env_file:
+      - ./.env
+    environment: &airflow-common-env
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-api-server:8080/execution/
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
+      PYTHONPATH: /opt/airflow/dags:/opt/pi_m4
+    user: "${AIRFLOW_UID:-50000}:0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes: &airflow-common-volumes
+      - ../dags:/opt/airflow/dags
+      - ../logs:/opt/airflow/logs
+      - ../plugins:/opt/airflow/plugins
+      - ../config:/opt/airflow/config
+      - ../../processing:/opt/pi_m4/processing
+      - ../../data:/opt/pi_m4/data
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate
+
+  airflow-scheduler:
+    image: pi-m4-airflow:local
+    container_name: pi_m4_airflow_scheduler
+    env_file:
+      - ./.env
+    environment:
+      <<: *airflow-common-env
+    user: "${AIRFLOW_UID:-50000}:0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    volumes: *airflow-common-volumes
+    command: scheduler
+    restart: unless-stopped
+
+  airflow-dag-processor:
+    image: pi-m4-airflow:local
+    container_name: pi_m4_airflow_dag_processor
+    env_file:
+      - ./.env
+    environment:
+      <<: *airflow-common-env
+    user: "${AIRFLOW_UID:-50000}:0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    volumes: *airflow-common-volumes
+    command: dag-processor
+    restart: unless-stopped
+
+  airflow-api-server:
+    image: pi-m4-airflow:local
+    container_name: pi_m4_airflow_api_server
+    env_file:
+      - ./.env
+    environment:
+      <<: *airflow-common-env
+    user: "${AIRFLOW_UID:-50000}:0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    volumes: *airflow-common-volumes
+    command: api-server
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  postgres-db-volume:

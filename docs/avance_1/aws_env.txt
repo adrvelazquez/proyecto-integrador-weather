@@ -1,0 +1,2 @@
+﻿AWS_REGION=us-east-1
+BUCKET_NAME=pi-m4-avelazquez

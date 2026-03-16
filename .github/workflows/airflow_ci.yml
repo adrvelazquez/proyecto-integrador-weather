@@ -1,0 +1,55 @@
+name: airflow-ci
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-airflow-dag:
+    runs-on: ubuntu-latest
+
+    env:
+      PYTHON_VERSION: "3.10"
+      AIRFLOW_VERSION: "3.1.8"
+      AIRFLOW_HOME: "${{ github.workspace }}/.airflow"
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      PYTHONPATH: "${{ github.workspace }}"
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Preparar entorno de Airflow
+        run: |
+          mkdir -p "${AIRFLOW_HOME}"
+
+      - name: Actualizar pip
+        run: python -m pip install --upgrade pip
+
+      - name: Instalar Apache Airflow con constraints oficiales
+        run: |
+          pip install "apache-airflow==${AIRFLOW_VERSION}" \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
+
+      - name: Instalar dependencias del proyecto si existen
+        run: |
+          if [ -f scripts_airflow/requirements.txt ]; then
+            pip install -r scripts_airflow/requirements.txt \
+              --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
+          else
+            echo "No se encontró scripts_airflow/requirements.txt; se continúa sólo con Airflow."
+          fi
+
+      - name: Validación sintáctica general de Python
+        run: python -m compileall -q .
+
+      - name: Validar carga de DAGs de Airflow
+        run: python ci/validate_airflow_dags.py
