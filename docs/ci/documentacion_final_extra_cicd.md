@@ -54,6 +54,10 @@ docs/
     └── documentacion_final_extra_cicd.md
 ```
 
+A continuación se muestra la estructura agregada en el repositorio:
+
+![01 - Nuevas carpetas y archivos agregados al repositorio](./img/01_nuevas_carpetas_cicd_repo.png)
+
 ## 6. Funcionamiento del workflow
 El workflow realiza las siguientes etapas en cada `push`:
 
@@ -78,21 +82,16 @@ El script de validación busca archivos Python que aparenten contener DAGs y usa
 
 De este modo, cada `push` deja una verificación automática de que el DAG sigue siendo cargable.
 
-## 8. Incidencia detectada y corrección aplicada
-Durante la implementación se produjo una **primera corrida fallida** del workflow. El fallo no estuvo originado por la advertencia de GitHub Actions sobre Node.js, sino por la instalación de dependencias del proyecto en el runner.
-
-La causa real del error fue la dependencia **`awscli`**, que intentó construirse durante la etapa de instalación de `scripts_airflow/requirements.txt` y produjo un error de build en el entorno de CI.
+## 8. Ejecución, error detectado y corrección aplicada
 
 ### 8.1. Primera corrida fallida
 En la primera ejecución, el workflow llegó a dispararse correctamente desde GitHub Actions, pero falló en el paso **"Instalar dependencias del proyecto si existen"**.
 
 La revisión del log permitió identificar que el problema estaba asociado a la construcción de la librería `awscli`, una dependencia que no era necesaria para la validación puntual del DAG en CI.
 
-![01 - Nuevas carpetas CI/CD en el repositorio](img/01_nuevas_carpetas_cicd_repo.png)
+![02 - Primera corrida fallida del workflow](./img/02_primera_corrida_fallida.png)
 
-![02 - Primera corrida fallida del workflow](img/02_primera_corrida_fallida.png)
-
-![03 - Detalle del error detectado en la primera corrida](img/03_detalles_error.png)
+![03 - Detalle del error detectado en la primera corrida](./img/03_detalles_error.png)
 
 ### 8.2. Corrección aplicada
 Para resolverlo, se ajustó el workflow de GitHub Actions de modo que, durante la instalación de dependencias en CI, se excluyera `awscli` junto con `apache-airflow`.
@@ -112,7 +111,7 @@ Esto confirmó que:
 - el workflow se dispara automáticamente ante cada `push`
 - la validación sintáctica y la carga del DAG pueden ejecutarse de forma satisfactoria en CI
 
-![04 - Segunda corrida exitosa del workflow](img/04_segunda_corrida_exitosa.png)
+![04 - Segunda corrida exitosa del workflow](./img/04_segunda_corrida_exitosa.png)
 
 ## 9. Beneficios obtenidos
 La implementación aporta:
@@ -120,27 +119,9 @@ La implementación aporta:
 - **detección temprana** de errores de sintaxis o importación
 - **trazabilidad** de cada validación en GitHub
 - **evidencia concreta** del uso de CI/CD dentro del proyecto integrador
-- **capacidad de diagnóstico y corrección** ante errores reales de integración continua
 
-## 10. Validación esperada
-Una vez subido el repositorio a GitHub y hecho el `push`, se observa:
-- ejecución automática del workflow `airflow-ci`
-- una primera corrida fallida que permitió detectar una dependencia problemática
-- una segunda corrida exitosa luego de corregir el workflow
-- detalle de logs y estados en la pestaña **Actions**
+## 10. Resultado del extra
+Queda preparado un flujo básico de CI/CD gratuito, reproducible y alineado con el proyecto, que valida automáticamente el DAG de Airflow en cada `push` realizado al repositorio.
 
-## 11. Resultado del extra
-Queda implementado un flujo básico de CI/CD gratuito, reproducible y alineado con el proyecto, que valida automáticamente el DAG de Airflow en cada `push` realizado al repositorio.
-
-Además, quedó documentado el ciclo completo de prueba, error, ajuste y validación exitosa, lo cual fortalece la evidencia técnica presentada.
-
-## 12. Conclusión
-Este extra fortalece la calidad técnica del proyecto porque incorpora una práctica moderna de ingeniería de datos: automatizar controles sobre el pipeline mediante integración continua.
-
-Aunque se trata de una versión básica, resulta suficiente para demostrar:
-- el uso de **GitHub Actions**
-- la validación automatizada del DAG
-- la trazabilidad del proceso de desarrollo
-- la capacidad de resolver un error real surgido durante la implementación
-
-En consecuencia, el extra no sólo quedó funcional, sino también correctamente documentado y respaldado con evidencia del proceso completo.
+## 11. Conclusión
+Este extra fortalece la calidad técnica del proyecto porque incorpora una práctica moderna de ingeniería de datos: automatizar controles sobre el pipeline mediante integración continua. Aunque se trata de una versión básica, resulta suficiente para demostrar el uso de **GitHub Actions**, la validación automatizada del DAG y la trazabilidad del proceso de desarrollo.
